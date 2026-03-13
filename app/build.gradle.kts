@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "com.chineseodyssey.vocabexercise"
+    namespace = "com.chineseodyssey.vocabexercise.online"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.chineseodyssey.vocabexercise"
+        applicationId = "com.chineseodyssey.vocabexercise.online"
         minSdk = 26
         targetSdk = 35
         versionCode = 1

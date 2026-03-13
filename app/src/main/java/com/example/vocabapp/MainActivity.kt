@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.FullscreenExit
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PlayCircle
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.filled.Star
@@ -40,6 +41,7 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -51,6 +53,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -121,8 +124,15 @@ fun VocabApp(vm: VocabViewModel = viewModel()) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Vocabulary Exercise") },
+                title = { Text("Vocab Exercise ${if(vm.useOnlineVocab) "(Online)" else "(Offline)"}") },
                 actions = {
+                    if (vm.isDownloading) {
+                        CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+                        Spacer(modifier = Modifier.width(8.dp))
+                    }
+                    IconButton(onClick = { vm.refreshOnlineVocab() }) {
+                        Icon(Icons.Default.Refresh, contentDescription = "Refresh vocab")
+                    }
                     IconButton(onClick = { showSettingsDialog = true }) {
                         Icon(Icons.Default.Settings, contentDescription = "Settings")
                     }
@@ -465,7 +475,10 @@ fun VocabApp(vm: VocabViewModel = viewModel()) {
     }
 
     if (showSettingsDialog) {
-        var textValue by remember { mutableStateOf(vm.baseUrl) }
+        var tempUrl by remember { mutableStateOf(vm.baseUrl) }
+        var tempPath by remember { mutableStateOf(vm.vocabPath) }
+        var tempUseOnline by remember { mutableStateOf(vm.useOnlineVocab) }
+
         Dialog(onDismissRequest = { showSettingsDialog = false }) {
             Card(
                 modifier = Modifier
@@ -474,17 +487,35 @@ fun VocabApp(vm: VocabViewModel = viewModel()) {
                 shape = RoundedCornerShape(16.dp),
             ) {
                 Column(
-                    modifier = Modifier.padding(16.dp),
+                    modifier = Modifier.padding(16.dp).verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     Text(text = "Settings", style = MaterialTheme.typography.titleLarge)
+                    
                     OutlinedTextField(
-                        value = textValue,
-                        onValueChange = { textValue = it },
-                        label = { Text("Media Base URL") },
+                        value = tempUrl,
+                        onValueChange = { tempUrl = it },
+                        label = { Text("Base URL") },
                         modifier = Modifier.fillMaxWidth()
                     )
+
+                    OutlinedTextField(
+                        value = tempPath,
+                        onValueChange = { tempPath = it },
+                        label = { Text("Online Vocab JSON Path") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("Use Online Vocab List")
+                        Switch(checked = tempUseOnline, onCheckedChange = { tempUseOnline = it })
+                    }
+
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.End,
@@ -495,7 +526,7 @@ fun VocabApp(vm: VocabViewModel = viewModel()) {
                         }
                         Spacer(modifier = Modifier.width(8.dp))
                         Button(onClick = {
-                            vm.updateBaseUrl(textValue)
+                            vm.updateSettings(tempUrl, tempPath, tempUseOnline)
                             showSettingsDialog = false
                         }) {
                             Text("Save")

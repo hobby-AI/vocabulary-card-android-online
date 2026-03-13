@@ -17,5 +17,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "VocabOfflineApp"
+rootProject.name = "VocabOnlineApp"
 include(":app")
